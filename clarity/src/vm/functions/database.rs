@@ -235,6 +235,13 @@ pub fn special_contract_call(
         .clone()
         .into();
 
+    // `execute_contract` consumes the arguments; keep a copy for the vm trace. A plain
+    // clone (no cost charge) so tracing never changes execution costs.
+    let traced_args = exec_state
+        .global_context
+        .emit_vm_trace
+        .then(|| rest_args.clone());
+
     let nested_ctx = invoke_ctx.with_caller(contract_principal);
     let result = exec_state.execute_contract(
         &nested_ctx,
@@ -260,6 +267,16 @@ pub fn special_contract_call(
             )
             .into());
         }
+    }
+
+    if let Some(traced_args) = traced_args {
+        exec_state.global_context.storage_trace.record_nested_call(
+            invoke_ctx,
+            contract_identifier,
+            function_name.to_string(),
+            &traced_args,
+            &result,
+        );
     }
 
     Ok(result)

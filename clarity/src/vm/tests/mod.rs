@@ -61,6 +61,8 @@ mod simple_apply_eval;
 #[cfg(test)]
 mod special_case_handler;
 #[cfg(test)]
+mod storage_trace;
+#[cfg(test)]
 mod traits;
 #[cfg(test)]
 mod variables;
