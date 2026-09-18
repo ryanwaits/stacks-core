@@ -83,6 +83,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: None,
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -106,6 +107,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error,
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -129,6 +131,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: Some(reason),
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -152,6 +155,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: None,
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -176,6 +180,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: Some(reason),
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -192,6 +197,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: None,
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -239,6 +245,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: Some(vm_error),
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -259,6 +266,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: None,
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -281,6 +289,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: Some(BoundedErrorString::from_display(&error)),
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -301,6 +310,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: Some(BoundedErrorString::from_display(&error)),
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -317,6 +327,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: None,
             problematic_skipped: None,
+            vm_events: vec![],
         }
     }
 
@@ -342,6 +353,7 @@ impl StacksTransactionReceipt {
             tx_index: 0,
             vm_error: None,
             problematic_skipped: Some(category),
+            vm_events: vec![],
         }
     }
 

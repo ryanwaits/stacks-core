@@ -102,6 +102,7 @@ pub struct ClarityInstance {
     datastore: MarfedKV,
     mainnet: bool,
     chain_id: u32,
+    emit_vm_trace: bool,
 }
 
 ///
@@ -131,6 +132,7 @@ pub struct ClarityBlockConnection<'a, 'b> {
     mainnet: bool,
     chain_id: u32,
     epoch: StacksEpochId,
+    emit_vm_trace: bool,
 }
 
 ///
@@ -152,6 +154,8 @@ pub struct ClarityTransactionConnection<'a, 'b> {
     cache: ClarityExecutionCache,
     /// Optional evaluation hook scoped to this transaction.
     eval_hook: Option<&'b mut dyn EvalHook>,
+    emit_vm_trace: bool,
+    last_vm_events: Vec<clarity::vm::events::VmTraceEvent>,
 }
 
 /// Unified API common to all MARF stores
@@ -285,12 +289,18 @@ impl<'a, 'b> ClarityTransactionConnection<'a, 'b> {
             epoch,
             cache: ClarityExecutionCache::default(),
             eval_hook: None,
+            emit_vm_trace: false,
+            last_vm_events: Vec::new(),
         }
     }
 
     /// Attaches a Clarity evaluation hook to this transaction connection.
     pub fn set_eval_hook(&mut self, eval_hook: &'b mut dyn EvalHook) {
         self.eval_hook = Some(eval_hook);
+    }
+
+    pub fn take_vm_trace_events(&mut self) -> Vec<clarity::vm::events::VmTraceEvent> {
+        std::mem::take(&mut self.last_vm_events)
     }
 }
 
@@ -346,6 +356,7 @@ impl ClarityBlockConnection<'_, '_> {
             mainnet: false,
             chain_id: CHAIN_ID_TESTNET,
             epoch,
+            emit_vm_trace: false,
         }
     }
 
@@ -401,6 +412,7 @@ impl ClarityBlockConnection<'_, '_> {
             mainnet,
             chain_id,
             epoch: epoch.epoch_id,
+            emit_vm_trace: false,
         }
     }
 
@@ -424,6 +436,7 @@ impl ClarityBlockConnection<'_, '_> {
             mainnet,
             chain_id,
             epoch: GENESIS_EPOCH,
+            emit_vm_trace: false,
         }
     }
 
@@ -487,9 +500,14 @@ impl ClarityInstance {
     pub fn new(mainnet: bool, chain_id: u32, datastore: MarfedKV) -> ClarityInstance {
         ClarityInstance {
             datastore,
+            emit_vm_trace: false,
             mainnet,
             chain_id,
         }
+    }
+
+    pub fn set_emit_vm_trace(&mut self, on: bool) {
+        self.emit_vm_trace = on;
     }
 
     pub fn with_marf<F, R>(&mut self, f: F) -> R
@@ -536,14 +554,16 @@ impl ClarityInstance {
         // funnels through the same generic injection point external backends use.
         let datastore = self.datastore.begin(current, next);
         let epoch = Self::get_epoch_of(current, header_db, burn_state_db);
-        ClarityBlockConnection::from_writable_store(
+        let mut conn = ClarityBlockConnection::from_writable_store(
             Box::new(datastore),
             header_db,
             burn_state_db,
             self.mainnet,
             self.chain_id,
             epoch,
-        )
+        );
+        conn.emit_vm_trace = self.emit_vm_trace;
+        conn
     }
 
     pub fn begin_genesis_block<'a, 'b>(
@@ -554,13 +574,15 @@ impl ClarityInstance {
         burn_state_db: &'b dyn BurnStateDB,
     ) -> ClarityBlockConnection<'a, 'b> {
         let datastore = self.datastore.begin(current, next);
-        ClarityBlockConnection::from_writable_store_genesis(
+        let mut conn = ClarityBlockConnection::from_writable_store_genesis(
             Box::new(datastore),
             header_db,
             burn_state_db,
             self.mainnet,
             self.chain_id,
-        )
+        );
+        conn.emit_vm_trace = self.emit_vm_trace;
+        conn
     }
 
     /// begin a genesis block with the default cost contract
@@ -586,6 +608,7 @@ impl ClarityInstance {
             mainnet: self.mainnet,
             chain_id: self.chain_id,
             epoch,
+            emit_vm_trace: self.emit_vm_trace,
         };
 
         let use_mainnet = self.mainnet;
@@ -685,6 +708,7 @@ impl ClarityInstance {
             mainnet: self.mainnet,
             chain_id: self.chain_id,
             epoch,
+            emit_vm_trace: self.emit_vm_trace,
         };
 
         let use_mainnet = self.mainnet;
@@ -796,6 +820,7 @@ impl ClarityInstance {
             mainnet: self.mainnet,
             chain_id: self.chain_id,
             epoch: epoch.epoch_id,
+            emit_vm_trace: self.emit_vm_trace,
         }
     }
 
@@ -836,6 +861,7 @@ impl ClarityInstance {
             mainnet: self.mainnet,
             chain_id: self.chain_id,
             epoch: epoch.epoch_id,
+            emit_vm_trace: self.emit_vm_trace,
         }
     }
 
@@ -2191,7 +2217,7 @@ impl<'a, 'b> ClarityBlockConnection<'a, 'b> {
     }
 
     pub fn start_transaction_processing(&mut self) -> ClarityTransactionConnection<'_, '_> {
-        ClarityTransactionConnection::new(
+        let mut tx = ClarityTransactionConnection::new(
             &mut self.datastore,
             self.header_db,
             self.burn_state_db,
@@ -2199,7 +2225,9 @@ impl<'a, 'b> ClarityBlockConnection<'a, 'b> {
             self.mainnet,
             self.chain_id,
             self.epoch,
-        )
+        );
+        tx.emit_vm_trace = self.emit_vm_trace;
+        tx
     }
 
     /// Execute `todo` as a transaction in this block. The execution
@@ -2337,6 +2365,8 @@ impl TransactionConnection for ClarityTransactionConnection<'_, '_> {
                 )
                 .with_cache(&mut self.cache);
                 let eval_hook = self.eval_hook.as_deref_mut();
+                let emit_vm_trace = self.emit_vm_trace;
+                let mut vm_events = Vec::new();
 
                 // The returned cost tracker keeps its memory usage: it is reset only when the
                 // surrounding transaction commits.
@@ -2352,10 +2382,19 @@ impl TransactionConnection for ClarityTransactionConnection<'_, '_> {
                         if let Some(eval_hook) = eval_hook {
                             vm_env.add_eval_hook(eval_hook);
                         }
-                        to_do(vm_env)
+                        vm_env.set_emit_vm_trace(emit_vm_trace);
+                        let result = to_do(vm_env);
+                        vm_events = vm_env.take_vm_trace_events();
+                        result
                     },
                     abort_call_back,
                 );
+                // Keep vm_events only for a committed transaction: an aborted, failed or
+                // uncommittable one emits none.
+                self.last_vm_events = match &result {
+                    Ok((_, _, _, None)) => vm_events,
+                    _ => Vec::new(),
+                };
 
                 (cost_track, (db.destroy().into(), result))
             })

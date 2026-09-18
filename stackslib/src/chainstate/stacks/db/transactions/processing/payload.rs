@@ -88,7 +88,8 @@ pub fn process(
                 .expect("BUG: total block cost decreased");
 
             let receipt =
-                StacksTransactionReceipt::from_stx_transfer(tx.clone(), events, value, total_cost);
+                StacksTransactionReceipt::from_stx_transfer(tx.clone(), events, value, total_cost)
+                    .with_vm_events(clarity_tx.take_vm_trace_events());
             Ok(receipt)
         }
         TransactionPayload::ContractCall(ref contract_call) => {
@@ -185,7 +186,8 @@ pub fn process(
                                         .map_err(VmExecutionError::from)?,
                                     total_cost,
                                     reason,
-                                );
+                                )
+                                .with_vm_events(clarity_tx.take_vm_trace_events());
                             return Ok(receipt);
                         }
                         ClarityRuntimeTxError::Rejected(RejectedRuntimeTxError::Cost {
@@ -267,7 +269,8 @@ pub fn process(
                     .map_err(VmExecutionError::from)?,
                 total_cost,
                 vm_error,
-            );
+            )
+            .with_vm_events(clarity_tx.take_vm_trace_events());
             Ok(receipt)
         }
         TransactionPayload::SmartContract(ref smart_contract, ref version_opt) => {
@@ -453,6 +456,7 @@ pub fn process(
                                 tx_index: 0,
                                 vm_error: Some(vm_error),
                                 problematic_skipped: None,
+                                vm_events: vec![],
                             };
                             return Ok(receipt);
                         }
@@ -474,7 +478,8 @@ pub fn process(
                                     contract_analysis,
                                     total_cost,
                                     reason,
-                                );
+                                )
+                                .with_vm_events(clarity_tx.take_vm_trace_events());
                             return Ok(receipt);
                         }
                         ClarityRuntimeTxError::Rejected(RejectedRuntimeTxError::Cost {
@@ -547,7 +552,8 @@ pub fn process(
                     .map_err(VmExecutionError::from)?,
                 contract_analysis,
                 total_cost,
-            );
+            )
+            .with_vm_events(clarity_tx.take_vm_trace_events());
             Ok(receipt)
         }
         TransactionPayload::PoisonMicroblock(ref mblock_header_1, ref mblock_header_2) => {

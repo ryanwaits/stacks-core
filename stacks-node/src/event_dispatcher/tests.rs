@@ -112,6 +112,7 @@ fn test_post_condition_aborted_transaction_does_not_emit_events() {
         tx_index: 0,
         vm_error: None,
         problematic_skipped: None,
+        vm_events: vec![],
     };
 
     let receipts = vec![receipt.clone()];
@@ -976,6 +977,7 @@ fn make_new_block_txs_payload_vm_error() {
         microblock_header: None,
         vm_error: None,
         problematic_skipped: None,
+        vm_events: vec![],
         stx_burned: 0u128,
         tx_index: 0,
     };
@@ -1103,6 +1105,7 @@ fn new_block_event_omits_contract_interface_only_for_opted_out_observer() {
         microblock_header: None,
         vm_error: None,
         problematic_skipped: None,
+        vm_events: vec![],
         stx_burned: 0,
         tx_index: 0,
     };
@@ -1212,6 +1215,7 @@ fn backwards_compatibility_transaction_event_payload() {
         tx_index: 1,
         vm_error: None,
         problematic_skipped: None,
+        vm_events: vec![],
     };
     let payload = make_new_block_txs_payload(&receipt, 0, true);
     let new_serialized_data = serde_json::to_string_pretty(&payload).expect("Failed");
