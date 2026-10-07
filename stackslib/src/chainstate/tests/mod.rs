@@ -237,6 +237,10 @@ pub struct TestChainstateConfig {
     /// stub of chains that enable Epoch 4.1, so tests can serve a missing or
     /// malformed `get-current-signer-data`.
     pub sbtc_registry_v2_stub_override: Option<String>,
+    /// Record each processed block's eval-hook `vm_events` and Clarity MARF
+    /// writes, as a node with `"storage"`/`"contract_calls"`/`"state_writes"`
+    /// observers does
+    pub block_traces: bool,
 }
 
 impl Default for TestChainstateConfig {
@@ -270,6 +274,7 @@ impl Default for TestChainstateConfig {
             test_signers: None,
             txindex: false,
             sbtc_registry_v2_stub_override: None,
+            block_traces: false,
         }
     }
 }
@@ -700,6 +705,9 @@ impl<'a> TestChainstate<'a> {
             None,
             config.txindex,
         );
+        let clarity_state = &mut coord.chain_state_db.clarity_state;
+        clarity_state.set_emit_vm_trace(config.block_traces);
+        clarity_state.set_collect_state_writes(config.block_traces);
         coord.handle_new_burnchain_block().unwrap();
 
         let mut stacks_node = TestStacksNode::from_chainstate(chainstate);
