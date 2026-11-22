@@ -21,12 +21,12 @@ use serde::{Deserialize, Serialize};
 use stacks_common::codec::StacksMessageCodec;
 use stacks_common::types::chainstate::{StacksBlockId, TrieHash};
 use stacks_common::util::hash::to_hex;
-use stackslib::chainstate::stacks::index::marf::{MARF, MARFOpenOpts, MarfConnection};
-use stackslib::chainstate::stacks::index::node::{TrieNodeType, TriePtr, is_backptr};
-use stackslib::chainstate::stacks::index::storage::{TrieFileStorage, TrieStorageConnection};
-use stackslib::chainstate::stacks::index::trie::Trie;
-use stackslib::chainstate::stacks::index::trie_sql;
-use stackslib::chainstate::stacks::index::{BlockMap, Error as MarfError};
+use stacks_marf::marf::{MARF, MARFOpenOpts, MarfConnection};
+use stacks_marf::node::{TrieNodeType, TriePtr, is_backptr};
+use stacks_marf::storage::{TrieFileStorage, TrieStorageConnection};
+use stacks_marf::trie::Trie;
+use stacks_marf::trie_sql;
+use stacks_marf::{BlockMap, Error as MarfError};
 
 use crate::wire::{self, Encoder, Ptr};
 
@@ -112,7 +112,7 @@ impl ReadOnlyMarf {
     ) -> Result<Option<[u8; 32]>, String> {
         let v = self
             .marf
-            .with_conn(|conn| MARF::get_by_hash(conn, block, &TrieHash(*path)))
+            .with_conn(|conn| MARF::get_by_path(conn, block, &TrieHash(*path)))
             .map_err(|e| format!("read {} at {block}: {e:?}", TrieHash(*path)))?;
         Ok(v.map(|v| v.0[..32].try_into().expect("32 bytes")))
     }

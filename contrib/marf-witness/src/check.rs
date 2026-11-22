@@ -35,8 +35,8 @@ use serde_json::Value as Json;
 use stacks_common::types::chainstate::{StacksBlockId, TrieHash};
 use stacks_common::types::net::PeerHost;
 use stacks_common::util::hash::{Sha512Trunc256Sum, hex_bytes, to_hex};
-use stackslib::chainstate::stacks::index::MARFValue;
-use stackslib::chainstate::stacks::index::marf::{
+use stacks_marf::MARFValue;
+use stacks_marf::marf::{
     BLOCK_HASH_TO_HEIGHT_MAPPING_KEY, BLOCK_HEIGHT_TO_HASH_MAPPING_KEY, OWN_BLOCK_HEIGHT_KEY,
 };
 use stackslib::clarity::vm::database::{ClarityDatabase, StoreType};

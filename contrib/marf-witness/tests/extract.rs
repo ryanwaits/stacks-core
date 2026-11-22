@@ -25,8 +25,8 @@ use marf_witness::extract::{ReadOnlyMarf, WitnessMeta};
 use marf_witness::wire::{self, Encoder, Ptr};
 use stacks_common::types::chainstate::{StacksBlockId, TrieHash};
 use stacks_common::util::hash::to_hex;
-use stackslib::chainstate::stacks::index::MARFValue;
-use stackslib::chainstate::stacks::index::marf::MARF;
+use stacks_marf::MARFValue;
+use stacks_marf::marf::MARF;
 
 /// Main-chain heights committed as cross-language fixtures (small, typical, large).
 const FIXTURE_HEIGHTS: [usize; 3] = [1, 157, 160];

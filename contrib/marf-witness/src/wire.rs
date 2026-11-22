@@ -47,9 +47,9 @@
 use std::collections::HashMap;
 
 use stacks_common::types::chainstate::{StacksBlockId, TrieHash};
-use stackslib::chainstate::stacks::index::bits::{get_leaf_hash, get_node_hash};
-use stackslib::chainstate::stacks::index::node::is_backptr;
-use stackslib::chainstate::stacks::index::{MARFValue, ProofTrieNode, ProofTriePtr, TrieLeaf};
+use stacks_marf::bits::{get_leaf_hash, get_node_hash};
+use stacks_marf::node::is_backptr;
+use stacks_marf::{MARFValue, ProofTrieNode, ProofTriePtr, TrieLeaf};
 
 pub const VERSION: u8 = 3;
 
