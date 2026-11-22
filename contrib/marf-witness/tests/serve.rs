@@ -38,8 +38,8 @@ use stacks_common::deps_common::bitcoin::network::serialize::BitcoinHash;
 use stacks_common::deps_common::bitcoin::util::hash::Sha256dHash;
 use stacks_common::types::chainstate::{BurnchainHeaderHash, StacksBlockId, TrieHash};
 use stacks_common::util::hash::{hex_bytes, to_hex};
-use stackslib::chainstate::stacks::index::marf::MARF;
-use stackslib::chainstate::stacks::index::{MARFValue, TrieMerkleProof};
+use stacks_marf::marf::MARF;
+use stacks_marf::{MARFValue, TrieMerkleProof};
 
 const MAINNET_GENESIS_HEADER: &str = "0100000000000000000000000000000000000000000000000000000000000000000000003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a29ab5f49ffff001d1dac2b7c";
 const MAINNET_GENESIS_HASH: &str =

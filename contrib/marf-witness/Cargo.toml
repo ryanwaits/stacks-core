@@ -14,6 +14,7 @@ path = "src/main.rs"
 [dependencies]
 stackslib = { package = "stackslib", path = "../../stackslib", default-features = false }
 stacks-common = { path = "../../stacks-common" }
+stacks-marf = { path = "../../stacks-marf" }
 clap = { version = "4.5.44", features = ["derive"] }
 rusqlite = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

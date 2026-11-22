@@ -25,8 +25,8 @@ use rusqlite::{Connection, params};
 use serde_json::Value;
 use stacks_common::types::chainstate::StacksBlockId;
 use stacks_common::util::hash::{Sha512Trunc256Sum, to_hex};
-use stackslib::chainstate::stacks::index::marf::{MARF, MARFOpenOpts};
-use stackslib::chainstate::stacks::index::{ClarityMarfTrieId, MARFValue};
+use stacks_marf::marf::{MARF, MARFOpenOpts};
+use stacks_marf::{ClarityMarfTrieId, MARFValue};
 
 pub const BIN: &str = env!("CARGO_BIN_EXE_marf-witness");
 
